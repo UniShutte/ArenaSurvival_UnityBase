@@ -5,7 +5,7 @@
         "ArenaSurvival.Core",
         "Cinemachine",
         "Unity.TextMeshPro",
-        "Unity.ugui",
+        "UnityEngine.UI",
         "Unity.InputSystem",
         "Unity.RenderPipelines.Core.Runtime",
         "Unity.RenderPipelines.Universal.Runtime"

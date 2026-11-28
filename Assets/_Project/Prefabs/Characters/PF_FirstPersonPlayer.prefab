@@ -203,7 +203,7 @@ AudioSource:
   m_GameObject: {fileID: 369417390001248250}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: -5411475926656264126, guid: 0cbfaed908676144fb9bae6589154339, type: 2}
+  OutputAudioMixerGroup: {fileID: 5717088091935788460, guid: 0cbfaed908676144fb9bae6589154339, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
@@ -20542,6 +20542,7 @@ GameObject:
   - component: {fileID: 7320704719326769887}
   - component: {fileID: 7847194657883035637}
   - component: {fileID: 4025653080159666477}
+  - component: {fileID: 8126401532397382501}
   m_Layer: 8
   m_Name: PF_FirstPersonPlayer
   m_TagString: Untagged
@@ -20780,7 +20781,7 @@ AudioSource:
   m_GameObject: {fileID: 6245289102481349171}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 5717088091935788460, guid: 0cbfaed908676144fb9bae6589154339, type: 2}
+  OutputAudioMixerGroup: {fileID: -1602522105793968406, guid: 0cbfaed908676144fb9bae6589154339, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
@@ -20868,6 +20869,28 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &8126401532397382501
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6245289102481349171}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce88c6aa57fd4c1aaca96cfbe69e63d7, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  footstepSource: {fileID: 7847194657883035637}
+  playerMovement: {fileID: 987381166714547010}
+  stepClips:
+  - {fileID: 8300000, guid: 587ac520ad6917b4ab0d2bc2fc248c99, type: 3}
+  - {fileID: 8300000, guid: 6c7e963dae508364cbee642175c72f68, type: 3}
+  - {fileID: 8300000, guid: 910c7cdeef065c3439e90dc2c926140e, type: 3}
+  stepDistance: 1.6
+  minimumSpeed: 0.1
+  crouchDistanceMultiplier: 1.4
+  crouchVolumeScale: 0.5
 --- !u!114 &4025653080159666477
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -20880,7 +20903,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7c5b756ddf2c65c4b92bd71d348295ec, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ArenaSurvival.Core::ArenaSurvival.Player.PlayerDamageFeedback
-  source: {fileID: 7847194657883035637}
+  source: {fileID: 7072714847034085851}
   hurtClip: {fileID: 8300000, guid: 04c398f18ad103e428b252aa7640c214, type: 3}
 --- !u!1 &6357652696351809555
 GameObject:

@@ -5,6 +5,6 @@
         "ArenaSurvival.Core",
         "Cinemachine",
         "Unity.TextMeshPro",
-        "Unity.ugui"
+        "UnityEngine.UI"
     ]
 }

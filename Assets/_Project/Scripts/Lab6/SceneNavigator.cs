@@ -17,7 +17,14 @@ namespace ArenaSurvival.Lab6
 
         public void RestartLevel() { LoadLevel(SceneManager.GetActiveScene().path); }
         public void OpenMainMenu() { LoadLevel(mainMenuPath); }
-        public void QuitApplication() { Application.Quit(); }
+        public void QuitApplication()
+        {
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
+        }
 
         /// <summary>Returns false without changing pause state when configuration is invalid.</summary>
         public bool LoadLevel(string path)
