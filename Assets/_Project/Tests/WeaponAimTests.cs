@@ -27,7 +27,7 @@ namespace ArenaSurvival.Tests
         {
             previousCaptureDelta = Time.captureDeltaTime;
             Time.captureDeltaTime = 1f / 60;
-            yield return SceneManager.LoadSceneAsync("Arena_02");
+            yield return SceneManager.LoadSceneAsync("Arena_02_Lab5_Test");
             yield return null;
             PlayerMovement player = Object.FindFirstObjectByType<PlayerMovement>();
             player.enabled = false;

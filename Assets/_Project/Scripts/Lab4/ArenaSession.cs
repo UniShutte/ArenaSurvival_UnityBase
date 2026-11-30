@@ -121,7 +121,7 @@ namespace ArenaSurvival.Lab4
                 Changed?.Invoke();
                 await Task.Delay(TimeSpan.FromSeconds(restartDelaySeconds), token);
                 token.ThrowIfCancellationRequested();
-                SceneManager.LoadSceneAsync(SceneManager.GetActiveScene().path);
+                await SceneManager.LoadSceneAsync(SceneManager.GetActiveScene().path);
             }
             catch (OperationCanceledException) when (token.IsCancellationRequested)
             {

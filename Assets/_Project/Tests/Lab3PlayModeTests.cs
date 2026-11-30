@@ -41,7 +41,7 @@ namespace ArenaSurvival.Tests
                 InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
             originalCaptureDeltaTime = Time.captureDeltaTime;
             Time.captureDeltaTime = 1f / 60f;
-            yield return SceneManager.LoadSceneAsync("Arena_02");
+            yield return SceneManager.LoadSceneAsync("Arena_02_Lab5_Test");
             yield return null;
             // These tests isolate the original gameplay; Lab4 scene tests cover round completion.
             Object.FindFirstObjectByType<ArenaSession>().enabled = false;

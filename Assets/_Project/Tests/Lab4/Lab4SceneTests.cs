@@ -35,7 +35,7 @@ namespace ArenaSurvival.Lab4.Tests
         {
             previousCaptureDelta = Time.captureDeltaTime;
             Time.captureDeltaTime = 1f / 60;
-            yield return SceneManager.LoadSceneAsync("Arena_02");
+            yield return SceneManager.LoadSceneAsync("Arena_02_Lab5_Test");
             yield return null;
             yield return null;
             session = Object.FindFirstObjectByType<ArenaSession>();

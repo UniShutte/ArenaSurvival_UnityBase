@@ -111,6 +111,9 @@ namespace ArenaSurvival.Player
 
             if (contact)
             {
+                // Поддерживаем контакт с полом, не накапливая скорость падения.
+                verticalVelocity = groundedVerticalVelocity;
+
                 // Ввод читается только при контакте с поверхностью.
                 Vector2 movementInput = inputReader.ReadMovement();
                 UpdateHorizontalSpeed(movementInput);

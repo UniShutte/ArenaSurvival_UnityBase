@@ -96,9 +96,14 @@ namespace ArenaSurvival.Enemies
             PlayerMovement movement = other.GetComponentInParent<PlayerMovement>();
             if (movement == null || !movement.TryGetComponent(out Health playerHealth) ||
                 playerHealth.CurrentHealth <= 0) return;
-            // The prefab has uniform scale 1 and its shell is centred at the origin.
-            if (Vector3.Distance(body.position, other.ClosestPoint(body.position)) > shell.radius + 0.05f)
-                return;
+            if (!(other is CharacterController capsule)) return;
+            // Проверяем корпус, а не внешний сенсор. Оба корня в учебных префабах имеют масштаб 1.
+            Vector3 center = capsule.transform.TransformPoint(capsule.center);
+            Vector3 up = capsule.transform.up;
+            float half = Mathf.Max(0f, capsule.height * 0.5f - capsule.radius);
+            float along = Mathf.Clamp(Vector3.Dot(body.position - center, up), -half, half);
+            float reach = shell.radius + capsule.radius + 0.05f;
+            if ((body.position - center - up * along).sqrMagnitude > reach * reach) return;
 
             attackAt = Time.time + contactInterval;
             playerHealth.ApplyDamage(contactDamage);
