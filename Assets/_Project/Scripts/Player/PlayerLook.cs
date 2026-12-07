@@ -2,18 +2,21 @@ using UnityEngine;
 
 namespace ArenaSurvival.Player
 {
-    /// <summary>Rotates the player and CameraTarget; PauseMenu owns Escape.</summary>
+    /// <summary>Поворачивает игрока и CameraTarget. Клавишу Escape обрабатывает PauseMenu.</summary>
     [RequireComponent(typeof(PlayerInputReader))]
     public sealed class PlayerLook : MonoBehaviour
     {
-        [Header("References")]
+        [Header("Ссылки")]
         [SerializeField] private Transform cameraTransform;
-        [Header("Look Settings")]
+        [Header("Настройки обзора")]
         [SerializeField, Min(0f)] private float mouseSensitivity = 0.08f;
         [SerializeField, Range(0f, 89f)] private float verticalLookLimit = 85f;
+
         private PlayerInputReader inputReader;
         private float cameraPitch;
+        private float lookMultiplier;
         private bool isCursorLocked;
+
         public bool IsCursorLocked => isCursorLocked;
 
         private void Awake()
@@ -26,7 +29,7 @@ namespace ArenaSurvival.Player
             }
             if (cameraTransform == null)
             {
-                Debug.LogError("PlayerLook: assign CameraTarget.", this);
+                Debug.LogError("PlayerLook: назначьте CameraTarget игрока.", this);
                 enabled = false;
                 return;
             }
@@ -35,21 +38,18 @@ namespace ArenaSurvival.Player
 
         private void Update()
         {
-            UpdateCursorState();
+            if (Time.timeScale <= 0f) return;
+            if (!isCursorLocked && inputReader.WasPrimaryButtonPressed()) LockCursor();
             if (!isCursorLocked) return;
-            Vector2 lookDelta = inputReader.ReadLookDelta();
-            transform.Rotate(Vector3.up * (lookDelta.x * mouseSensitivity), Space.Self);
-            cameraPitch = Mathf.Clamp(cameraPitch - lookDelta.y * mouseSensitivity,
+
+            Vector2 delta = inputReader.ReadLookDelta();
+            float effectiveSensitivity = mouseSensitivity * lookMultiplier;
+            transform.Rotate(Vector3.up * (delta.x * effectiveSensitivity), Space.Self);
+            cameraPitch = Mathf.Clamp(cameraPitch - delta.y * effectiveSensitivity,
                 -verticalLookLimit, verticalLookLimit);
             cameraTransform.localRotation = Quaternion.Euler(cameraPitch, 0f, 0f);
         }
 
-        private void UpdateCursorState()
-        {
-            if (!isCursorLocked && inputReader.WasPrimaryButtonPressed()) LockCursor();
-        }
-
-        /// <summary>Updates both Unity's cursor and the state read by Weapon.</summary>
         public void SetCursorLocked(bool locked)
         {
             if (locked) LockCursor();
@@ -58,6 +58,8 @@ namespace ArenaSurvival.Player
 
         private void LockCursor()
         {
+            // При продолжении PauseMenu блокирует курсор, и новые настройки применяются без перезагрузки.
+            lookMultiplier = MouseSensitivityPreferences.Read();
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;
             isCursorLocked = true;
@@ -75,6 +77,6 @@ namespace ArenaSurvival.Player
             if (!hasFocus) UnlockCursor();
         }
 
-        private void OnDisable() { UnlockCursor(); }
+        private void OnDisable() => UnlockCursor();
     }
 }

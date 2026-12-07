@@ -690,7 +690,7 @@ MonoBehaviour:
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
           m_IntArgument: 0
           m_FloatArgument: 0
-          m_StringArgument:
+          m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
       - m_Target: {fileID: 1483798554}
@@ -1781,7 +1781,7 @@ MonoBehaviour:
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
           m_IntArgument: 0
           m_FloatArgument: 0
-          m_StringArgument:
+          m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
       - m_Target: {fileID: 1483798552}
@@ -4261,7 +4261,7 @@ MonoBehaviour:
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
           m_IntArgument: 0
           m_FloatArgument: 0
-          m_StringArgument:
+          m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
       - m_Target: {fileID: 1483798554}
@@ -4766,6 +4766,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2043538663}
   - component: {fileID: 2043538664}
+  - component: {fileID: 2043538665}
   m_Layer: 0
   m_Name: GameSession
   m_TagString: Untagged
@@ -4800,6 +4801,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6327c3652eeb3a34e9fe21204ce86b74, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ArenaSurvival.Core::ArenaSurvival.Combat.GameSession
+  waveSpawner: {fileID: 0}
+  enemiesPerWave: 020000000300000004000000
+  maxAlive: 3
+  intermissionSeconds: 3
+  spawnIntervalSeconds: 1
+  enemyFallThresholdY: -10
+--- !u!114 &2043538665
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2043538662}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ca99cc4a1e6e22b48b42d2aa89e01a68, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ArenaSurvival.Core::ArenaSurvival.Combat.RoundRecord
 --- !u!1001 &2072790958
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4954,6 +4973,34 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1706255794}
     m_Modifications:
+    - target: {fileID: 119034254341128372, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 119034254341128372, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_Mode
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 119034254341128372, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_Target
+      value: 
+      objectReference: {fileID: 238706915}
+    - target: {fileID: 119034254341128372, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 119034254341128372, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_MethodName
+      value: PlayClick
+      objectReference: {fileID: 0}
+    - target: {fileID: 119034254341128372, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_TargetAssemblyTypeName
+      value: ArenaSurvival.Lab6.UiClickAudio, ArenaSurvival.Lab6
+      objectReference: {fileID: 0}
+    - target: {fileID: 119034254341128372, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_Arguments.m_ObjectArgumentAssemblyTypeName
+      value: UnityEngine.Object, UnityEngine
+      objectReference: {fileID: 0}
     - target: {fileID: 652833990872233518, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
       propertyPath: m_AnchorMax.x
       value: 0.35
@@ -4977,6 +5024,34 @@ PrefabInstance:
     - target: {fileID: 1585073119335490294, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
       propertyPath: m_AnchorMin.x
       value: 0.7
+      objectReference: {fileID: 0}
+    - target: {fileID: 1838509086588164503, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 1838509086588164503, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_Mode
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1838509086588164503, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_Target
+      value: 
+      objectReference: {fileID: 238706915}
+    - target: {fileID: 1838509086588164503, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 1838509086588164503, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_MethodName
+      value: PlayClick
+      objectReference: {fileID: 0}
+    - target: {fileID: 1838509086588164503, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_TargetAssemblyTypeName
+      value: ArenaSurvival.Lab6.UiClickAudio, ArenaSurvival.Lab6
+      objectReference: {fileID: 0}
+    - target: {fileID: 1838509086588164503, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_Arguments.m_ObjectArgumentAssemblyTypeName
+      value: UnityEngine.Object, UnityEngine
       objectReference: {fileID: 0}
     - target: {fileID: 2467263559188165697, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
       propertyPath: m_AnchorMax.x
@@ -5005,6 +5080,62 @@ PrefabInstance:
     - target: {fileID: 3321119846545084070, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
       propertyPath: m_AnchorMax.y
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3488328714567908933, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 3488328714567908933, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_Mode
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3488328714567908933, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_Target
+      value: 
+      objectReference: {fileID: 238706915}
+    - target: {fileID: 3488328714567908933, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 3488328714567908933, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_MethodName
+      value: PlayClick
+      objectReference: {fileID: 0}
+    - target: {fileID: 3488328714567908933, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_TargetAssemblyTypeName
+      value: ArenaSurvival.Lab6.UiClickAudio, ArenaSurvival.Lab6
+      objectReference: {fileID: 0}
+    - target: {fileID: 3488328714567908933, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_Arguments.m_ObjectArgumentAssemblyTypeName
+      value: UnityEngine.Object, UnityEngine
+      objectReference: {fileID: 0}
+    - target: {fileID: 3590955901249241345, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 3590955901249241345, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_Mode
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3590955901249241345, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_Target
+      value: 
+      objectReference: {fileID: 238706915}
+    - target: {fileID: 3590955901249241345, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 3590955901249241345, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_MethodName
+      value: PlayClick
+      objectReference: {fileID: 0}
+    - target: {fileID: 3590955901249241345, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_TargetAssemblyTypeName
+      value: ArenaSurvival.Lab6.UiClickAudio, ArenaSurvival.Lab6
+      objectReference: {fileID: 0}
+    - target: {fileID: 3590955901249241345, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_Arguments.m_ObjectArgumentAssemblyTypeName
+      value: UnityEngine.Object, UnityEngine
       objectReference: {fileID: 0}
     - target: {fileID: 4718491998742859314, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
       propertyPath: m_AnchorMax.x
@@ -5161,118 +5292,6 @@ PrefabInstance:
     - target: {fileID: 8390562874729266923, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
       propertyPath: m_AnchorMin.x
       value: 0.6
-      objectReference: {fileID: 0}
-    - target: {fileID: 119034254341128372, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 119034254341128372, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_Mode
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 119034254341128372, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_Target
-      value:
-      objectReference: {fileID: 238706915}
-    - target: {fileID: 119034254341128372, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_CallState
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 119034254341128372, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_MethodName
-      value: PlayClick
-      objectReference: {fileID: 0}
-    - target: {fileID: 119034254341128372, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_TargetAssemblyTypeName
-      value: ArenaSurvival.Lab6.UiClickAudio, ArenaSurvival.Lab6
-      objectReference: {fileID: 0}
-    - target: {fileID: 119034254341128372, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_Arguments.m_ObjectArgumentAssemblyTypeName
-      value: UnityEngine.Object, UnityEngine
-      objectReference: {fileID: 0}
-    - target: {fileID: 1838509086588164503, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 1838509086588164503, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_Mode
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 1838509086588164503, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_Target
-      value:
-      objectReference: {fileID: 238706915}
-    - target: {fileID: 1838509086588164503, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_CallState
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 1838509086588164503, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_MethodName
-      value: PlayClick
-      objectReference: {fileID: 0}
-    - target: {fileID: 1838509086588164503, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_TargetAssemblyTypeName
-      value: ArenaSurvival.Lab6.UiClickAudio, ArenaSurvival.Lab6
-      objectReference: {fileID: 0}
-    - target: {fileID: 1838509086588164503, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_Arguments.m_ObjectArgumentAssemblyTypeName
-      value: UnityEngine.Object, UnityEngine
-      objectReference: {fileID: 0}
-    - target: {fileID: 3488328714567908933, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 3488328714567908933, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_Mode
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3488328714567908933, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_Target
-      value:
-      objectReference: {fileID: 238706915}
-    - target: {fileID: 3488328714567908933, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_CallState
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 3488328714567908933, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_MethodName
-      value: PlayClick
-      objectReference: {fileID: 0}
-    - target: {fileID: 3488328714567908933, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_TargetAssemblyTypeName
-      value: ArenaSurvival.Lab6.UiClickAudio, ArenaSurvival.Lab6
-      objectReference: {fileID: 0}
-    - target: {fileID: 3488328714567908933, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_Arguments.m_ObjectArgumentAssemblyTypeName
-      value: UnityEngine.Object, UnityEngine
-      objectReference: {fileID: 0}
-    - target: {fileID: 3590955901249241345, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 3590955901249241345, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_Mode
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3590955901249241345, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_Target
-      value:
-      objectReference: {fileID: 238706915}
-    - target: {fileID: 3590955901249241345, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_CallState
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 3590955901249241345, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_MethodName
-      value: PlayClick
-      objectReference: {fileID: 0}
-    - target: {fileID: 3590955901249241345, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_TargetAssemblyTypeName
-      value: ArenaSurvival.Lab6.UiClickAudio, ArenaSurvival.Lab6
-      objectReference: {fileID: 0}
-    - target: {fileID: 3590955901249241345, guid: 8070137b0ea252f4ab60b8345948e660, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_Arguments.m_ObjectArgumentAssemblyTypeName
-      value: UnityEngine.Object, UnityEngine
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

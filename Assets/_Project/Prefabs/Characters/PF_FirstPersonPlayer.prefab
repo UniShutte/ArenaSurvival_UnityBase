@@ -20692,17 +20692,24 @@ MonoBehaviour:
     pool: {fileID: 2107967425381128553}
     view: {fileID: 148278892352840100}
     muzzle: {fileID: 5446705242584205902}
+    startingReserve: 12
+    reserveCapacity: 36
   - data: {fileID: 11400000, guid: 7f7d7cc7241d6794ca0708a29906dd1b, type: 2}
     pool: {fileID: 2420096019108322819}
     view: {fileID: 5795543068738726341}
     muzzle: {fileID: 2111082764260642816}
+    startingReserve: 20
+    reserveCapacity: 80
   - data: {fileID: 11400000, guid: 5311f4f18ebb76b45be4e35ac7bdbf62, type: 2}
     pool: {fileID: 5306439167186695175}
     view: {fileID: 5118122066394420540}
     muzzle: {fileID: 4824757695248832275}
+    startingReserve: 8
+    reserveCapacity: 24
   playerLook: {fileID: 4776872559962365344}
   aimCamera: {fileID: 0}
   maximumAimDistance: 500
+  useLimitedReserve: 1
 --- !u!114 &7775688291154208732
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -20869,28 +20876,6 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
---- !u!114 &8126401532397382501
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6245289102481349171}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ce88c6aa57fd4c1aaca96cfbe69e63d7, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
-  footstepSource: {fileID: 7847194657883035637}
-  playerMovement: {fileID: 987381166714547010}
-  stepClips:
-  - {fileID: 8300000, guid: 587ac520ad6917b4ab0d2bc2fc248c99, type: 3}
-  - {fileID: 8300000, guid: 6c7e963dae508364cbee642175c72f68, type: 3}
-  - {fileID: 8300000, guid: 910c7cdeef065c3439e90dc2c926140e, type: 3}
-  stepDistance: 1.6
-  minimumSpeed: 0.1
-  crouchDistanceMultiplier: 1.4
-  crouchVolumeScale: 0.5
 --- !u!114 &4025653080159666477
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -20905,6 +20890,28 @@ MonoBehaviour:
   m_EditorClassIdentifier: ArenaSurvival.Core::ArenaSurvival.Player.PlayerDamageFeedback
   source: {fileID: 7072714847034085851}
   hurtClip: {fileID: 8300000, guid: 04c398f18ad103e428b252aa7640c214, type: 3}
+--- !u!114 &8126401532397382501
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6245289102481349171}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce88c6aa57fd4c1aaca96cfbe69e63d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  footstepSource: {fileID: 7847194657883035637}
+  playerMovement: {fileID: 987381166714547010}
+  stepClips:
+  - {fileID: 8300000, guid: 587ac520ad6917b4ab0d2bc2fc248c99, type: 3}
+  - {fileID: 8300000, guid: 6c7e963dae508364cbee642175c72f68, type: 3}
+  - {fileID: 8300000, guid: 910c7cdeef065c3439e90dc2c926140e, type: 3}
+  stepDistance: 1.6
+  minimumSpeed: 0.1
+  crouchDistanceMultiplier: 1.4
+  crouchVolumeScale: 0.5
 --- !u!1 &6357652696351809555
 GameObject:
   m_ObjectHideFlags: 0
