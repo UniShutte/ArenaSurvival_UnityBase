@@ -116,7 +116,7 @@ MonoBehaviour:
   acceleration: 8
   maximumSpeed: 3
   contactDamage: 10
-  contactInterval: 1
+  contactInterval: 1.02
   knockbackSpeed: 2
   reward: 100
 --- !u!1 &2501799684641366429
