@@ -166,17 +166,24 @@ namespace ArenaSurvival.Combat
 
         private void Finish(RoundState result)
         {
-            if (State != RoundState.Playing) return;
+            if (State != RoundState.Playing) 
+                return;
 
             State = result;
             IsBetweenWaves = false;
+
             StopAllCoroutines();
+
             PlayerWeapon.enabled = false;
             movement.enabled = false;
             look.enabled = false;
-            if (effects != null) effects.enabled = false;
+
+            if (effects != null) 
+                effects.enabled = false;
+
             Time.timeScale = 0f;
             AudioListener.pause = false;
+
             Changed?.Invoke();
         }
 
