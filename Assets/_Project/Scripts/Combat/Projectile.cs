@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.Pool;
 using System;                      // Action и событие HitConfirmed
 using ArenaSurvival.HealthSystem;  // Health
+using ArenaSurvival.Enemies;
 
 namespace ArenaSurvival.Combat
 {
@@ -34,6 +35,8 @@ namespace ArenaSurvival.Combat
         private float remainingLifetime;
         private int damage;
         private bool isReleased;
+        private ShotFeedback shot;
+        private Vector3 flightDirection;
 
         /// <summary> Подтверждение реального уменьшения здоровья. </summary>
         public static event Action<Health> HitConfirmed;
@@ -65,10 +68,13 @@ namespace ArenaSurvival.Combat
             Vector3 position,
             Quaternion rotation,
             Vector3 velocity,
-            int damageAmount)
+            int damageAmount,
+            ShotFeedback feedback = null)
         {
             isReleased = false;
             damage = damageAmount;
+            shot = feedback;
+            flightDirection = velocity.sqrMagnitude > 0f ? velocity.normalized : rotation * Vector3.forward;
             remainingLifetime =
                 maximumLifetime;
 
@@ -110,7 +116,7 @@ namespace ArenaSurvival.Combat
             // Trigger contacts alone can miss thin obstacles between physics steps.
             if (Physics.SphereCast(center, radius, step.normalized,
                     out RaycastHit hit, step.magnitude, collisionMask, QueryTriggerInteraction.Ignore))
-                ResolveHit(hit.collider, hit.point);
+                ResolveContact(hit.collider, hit.point, hit.normal);
         }
 
         private void OnTriggerEnter(Collider other)
@@ -127,6 +133,13 @@ namespace ArenaSurvival.Combat
         /// Единственный путь обработки попадания.
         /// </summary>
         private void ResolveHit(Collider other, Vector3 point)
+        {
+            Vector3 offset = body.position - point;
+            Vector3 normal = offset.sqrMagnitude > 0.00001f ? offset.normalized : -flightDirection;
+            ResolveContact(other, point, normal);
+        }
+
+        private void ResolveContact(Collider other, Vector3 point, Vector3 normal)
         {
             // 1. Повторный вызов после возврата в пул и триггеры нас не интересуют.
             if (isReleased || other == null || other.isTrigger)
@@ -147,7 +160,13 @@ namespace ArenaSurvival.Combat
                     // 4. Звук и подтверждение — только если HP действительно уменьшилось.
                     if (health.CurrentHealth < before)
                     {
-                        PlayImpact(enemyHitClip, point);
+                        if (shot == null) PlayImpact(enemyHitClip, point);
+                        else
+                        {
+                            if (shot.TryReportContact(false)) PlayImpact(shot.PickClip(false, enemyHitClip), point);
+                            if (health.CurrentHealth > 0 && health.TryGetComponent(out EnemyAgent enemy))
+                                shot.TryPush(enemy, flightDirection);
+                        }
                         HitConfirmed?.Invoke(health);
                     }
                 }
@@ -158,9 +177,14 @@ namespace ArenaSurvival.Combat
             }
 
             // 5. Цели нет, но есть маркер камня: играем рикошет.
-            if (other.GetComponentInParent<StoneSurface>() != null)
+            if (TerrainContactSurface.Resolve(other, point) != GroundSurface.Soil)
             {
-                PlayImpact(stoneHitClip, point);
+                if (shot == null) PlayImpact(stoneHitClip, point);
+                else if (shot.TryReportContact(true))
+                {
+                    PlayImpact(shot.PickClip(true, stoneHitClip), point);
+                    shot.SpawnSparks(point, normal, flightDirection);
+                }
                 Release();
                 return;
             }
@@ -185,6 +209,7 @@ namespace ArenaSurvival.Combat
             }
 
             isReleased = true;
+            shot = null;
 
             body.linearVelocity =
                 Vector3.zero;
@@ -202,13 +227,7 @@ namespace ArenaSurvival.Combat
         /// </summary>
         private void PlayImpact(AudioClip clip, Vector3 point)
         {
-            if (clip == null || impactAudioPrefab == null) return; // нечего играть
-                                                                   // Отдельный объект живёт независимо от снаряда и его пула.
-            AudioSource source = Instantiate(impactAudioPrefab, point, Quaternion.identity);
-            source.clip = clip;
-            source.Play();
-            // Удаляем ровно после окончания клипа, чтобы звук не оборвался.
-            Destroy(source.gameObject, clip.length + 0.1f);
+            SpatialOneShot.Play(impactAudioPrefab, clip, point);
         }
     }
 

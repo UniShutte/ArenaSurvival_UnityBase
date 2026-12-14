@@ -27,7 +27,14 @@ namespace ArenaSurvival.Enemies
         private float chooseAt;
         private float attackAt;
         private float repelledUntil;
+        private Vector3 pendingShotPush;
+        private float shotQueuedAt;
+        private float shotPushUntil;
         private bool dead;
+
+        private const float ShotPushSeconds = 0.75f;
+        private const float ShotBraking = 10f;
+        private const float ShotLift = 2.2f;
 
         public bool IsChasing { get; private set; }
         public int Reward => reward;
@@ -42,13 +49,19 @@ namespace ArenaSurvival.Enemies
         }
 
         private void OnEnable() { health.Died += Die; }
-        private void OnDisable() { health.Died -= Die; }
+        private void OnDisable()
+        {
+            health.Died -= Die;
+            pendingShotPush = Vector3.zero;
+            shotPushUntil = 0f;
+        }
         private void Start() { ChooseDestination(); }
 
         /// <summary>Applies horizontal acceleration in the physics loop.</summary>
         private void FixedUpdate()
         {
             if (dead || Time.timeScale == 0f) return;
+            if (UpdateShotPush()) return;
             if (player == null)
             {
                 // shortcut: one player per scene; use explicit targets for multiplayer.
@@ -107,11 +120,43 @@ namespace ArenaSurvival.Enemies
 
             attackAt = Time.time + contactInterval;
             playerHealth.ApplyDamage(contactDamage);
+            if (pendingShotPush != Vector3.zero || Time.fixedTime < shotPushUntil) return;
             Vector3 away = Flat(body.position - movement.transform.position);
             if (away.sqrMagnitude < 0.001f) away = -Flat(movement.transform.forward);
             body.linearVelocity = Vector3.up * body.linearVelocity.y;
             body.AddForce(away.normalized * knockbackSpeed, ForceMode.VelocityChange);
             repelledUntil = Time.time + 0.45f;
+        }
+
+        internal void QueueShotPush(Vector3 direction, float speed)
+        {
+            if (dead || body.isKinematic || speed <= 0f) return;
+            Vector3 flat = Flat(direction);
+            if (flat.sqrMagnitude < 0.0001f) return;
+            pendingShotPush = flat.normalized * speed;
+            shotQueuedAt = Time.fixedTime;
+        }
+
+        private bool UpdateShotPush()
+        {
+            if (pendingShotPush != Vector3.zero)
+            {
+                // До следующего физического шага остальные дробины успевают нанести урон.
+                if (Time.fixedTime <= shotQueuedAt) return true;
+                Vector3 velocity = body.linearVelocity;
+                body.AddForce(pendingShotPush - Flat(velocity) +
+                    Vector3.up * Mathf.Max(0f, ShotLift - velocity.y), ForceMode.VelocityChange);
+                pendingShotPush = Vector3.zero;
+                shotPushUntil = Time.fixedTime + ShotPushSeconds;
+                return true;
+            }
+            if (Time.fixedTime >= shotPushUntil) return false;
+
+            // Тормозим поперёк гравитации, не задавая направление после отскока от стены.
+            Vector3 current = Flat(body.linearVelocity);
+            body.AddForce(Vector3.MoveTowards(current, Vector3.zero, ShotBraking * Time.fixedDeltaTime) - current,
+                ForceMode.VelocityChange);
+            return true;
         }
 
         private void Die()

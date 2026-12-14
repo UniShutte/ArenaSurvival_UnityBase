@@ -19,5 +19,6 @@ MonoBehaviour:
   projectileSpeed: 40
   damage: 8
   pellets: 8
+  enemyKickSpeed: 8.1
   spreadDegrees: 4
   reloadSeconds: 2.2

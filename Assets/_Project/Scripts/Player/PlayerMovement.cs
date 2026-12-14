@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace ArenaSurvival.Player
@@ -55,6 +56,12 @@ namespace ArenaSurvival.Player
         private float groundedStepOffset;       // исходный stepOffset из Inspector
         private int groundMask;                 // маска слоёв, по которым ищем пол
         private bool touchedGroundLastMove;     // был ли контакт снизу в прошлом Move
+        private bool hasReachedGround;
+        private bool jumpedSinceContact;
+        private float secondsInAir;
+
+        public event Action Jumped;
+        public event Action<RaycastHit, float> Landed;
 
         /// <summary>
         /// Текущая горизонтальная скорость нужна,
@@ -105,8 +112,9 @@ namespace ArenaSurvival.Player
 
             // walkable — годится ли поверхность для прыжка: только не круче slopeLimit.
             // Нормаль поверхности даёт отдельный зонд ProbeGround (шаг 9).
+            RaycastHit groundHit = default;
             bool walkable = contact
-                && ProbeGround(out RaycastHit groundHit)
+                && ProbeGround(out groundHit)
                 && Vector3.Angle(groundHit.normal, Vector3.up) <= characterController.slopeLimit;
 
             if (contact)
@@ -132,6 +140,7 @@ namespace ArenaSurvival.Player
             // Прыжок разрешён, только если СВЕЖИ ОБА времени.
             // && означает «и то, и другое»: нажатие не старше буфера И земля не старше coyote.
             // Прыжок из приседа в первой версии запрещён.
+            bool jumping = false;
             if (!IsCrouching 
                 && Time.time - lastGroundedTime <= coyoteTime 
                 && Time.time - lastJumpPressedTime <= jumpBufferTime)
@@ -144,6 +153,7 @@ namespace ArenaSurvival.Player
 
                 // В кадре прыжка персонаж уже не считается стоящим: stepOffset обнулится.
                 contact = false;
+                jumping = verticalVelocity > 0f;
             }
 
             // stepOffset не может быть больше высоты капсулы минус небольшой запас.
@@ -155,15 +165,41 @@ namespace ArenaSurvival.Player
 
             verticalVelocity += gravity * Time.deltaTime;
 
-            Vector3 totalVelocity =
-                horizontalVelocity +
-                Vector3.up * verticalVelocity;
+            float slopeDescent = 0f;
+            if (contact && walkable && groundHit.normal.y > 0.001f)
+            {
+                // На спуске движемся вдоль поверхности, чтобы капсула не обгоняла
+                // уклон по горизонтали и не теряла землю между кадрами.
+                slopeDescent = Mathf.Min(0f, -Vector3.Dot(horizontalVelocity, groundHit.normal) / groundHit.normal.y);
+            }
+            Vector3 totalVelocity = horizontalVelocity + Vector3.up * (verticalVelocity + slopeDescent);
 
             // Move ожидает перемещение за текущий кадр,
             // поэтому скорость умножается на Time.deltaTime.
+            float heightBeforeMove = transform.position.y;
             CollisionFlags flags = characterController.Move(
                 totalVelocity * Time.deltaTime);
             touchedGroundLastMove = (flags & CollisionFlags.Below) != 0;
+
+            if (jumping && transform.position.y > heightBeforeMove)
+            {
+                jumpedSinceContact = true;
+                Jumped?.Invoke();
+            }
+
+            if (touchedGroundLastMove && verticalVelocity <= 0f)
+            {
+                // Отсекаем установку персонажа при загрузке и мелкие стыки плит.
+                if (!contact && hasReachedGround &&
+                    (jumpedSinceContact || (secondsInAir >= 0.1f && verticalVelocity < -3.6f)) &&
+                    Landed != null && TryGetGroundContact(out RaycastHit landing))
+                    Landed.Invoke(landing, -verticalVelocity);
+
+                hasReachedGround = true;
+                jumpedSinceContact = false;
+                secondsInAir = 0f;
+            }
+            else secondsInAir += Time.deltaTime;
 
             if ((flags & CollisionFlags.Above) != 0 && verticalVelocity > 0f) verticalVelocity = 0f;
         }
@@ -175,6 +211,8 @@ namespace ArenaSurvival.Player
             horizontalVelocity = Vector3.zero;
             lastGroundedTime = lastJumpPressedTime = float.NegativeInfinity;
             touchedGroundLastMove = false;
+            hasReachedGround = jumpedSinceContact = false;
+            secondsInAir = 0f;
 
             // После телепортации персонаж снова стоит в полный рост.
             IsCrouching = false;
@@ -207,6 +245,26 @@ namespace ArenaSurvival.Player
                 currentHorizontalSpeed,
                 targetSpeed,
                 acceleration * Time.deltaTime);
+        }
+
+        public bool TryGetGroundContact(out RaycastHit hit)
+        {
+            if (!touchedGroundLastMove)
+            {
+                hit = default;
+                return false;
+            }
+
+            // На границе материалов берём точку под ступнями, а не сбоку от капсулы.
+            Vector3 foot = transform.TransformPoint(characterController.center)
+                - Vector3.up * (characterController.height * 0.5f);
+            float above = characterController.radius + characterController.skinWidth;
+            if (Physics.Raycast(foot + Vector3.up * above, Vector3.down, out hit,
+                above + groundProbeDistance + characterController.skinWidth, groundMask,
+                QueryTriggerInteraction.Ignore) && hit.normal.y > 0.2f)
+                return true;
+
+            return ProbeGround(out hit) && hit.normal.y > 0.2f;
         }
 
         /// <summary>

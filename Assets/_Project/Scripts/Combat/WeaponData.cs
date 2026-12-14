@@ -22,6 +22,7 @@ namespace ArenaSurvival
         [Min(0.1f)] public float projectileSpeed = 45; // скорость снаряда, м/с
         [Min(1)] public int damage = 25;               // урон одного попадания
         [Min(1)] public int pellets = 1;               // сколько дробин за выстрел
+        [Min(0)] public float enemyKickSpeed;          // скорость толчка за весь залп, не за дробину
         [Range(0, 20)] public float spreadDegrees;     // полуугол разброса в градусах
         [Min(0.1f)] public float reloadSeconds = 1.8f; // длительность перезарядки
     }

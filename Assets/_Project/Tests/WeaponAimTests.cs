@@ -27,7 +27,12 @@ namespace ArenaSurvival.Tests
         {
             previousCaptureDelta = Time.captureDeltaTime;
             Time.captureDeltaTime = 1f / 60;
+#if UNITY_EDITOR
+            yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(
+                "Assets/_Project/Scenes/Arena_02_Lab5_Test.unity", new LoadSceneParameters(LoadSceneMode.Single));
+#else
             yield return SceneManager.LoadSceneAsync("Arena_02_Lab5_Test");
+#endif
             yield return null;
             PlayerMovement player = Object.FindFirstObjectByType<PlayerMovement>();
             player.enabled = false;

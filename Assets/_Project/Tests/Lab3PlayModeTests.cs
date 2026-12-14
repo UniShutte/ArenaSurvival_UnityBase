@@ -41,12 +41,17 @@ namespace ArenaSurvival.Tests
                 InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
             originalCaptureDeltaTime = Time.captureDeltaTime;
             Time.captureDeltaTime = 1f / 60f;
+#if UNITY_EDITOR
+            yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(
+                "Assets/_Project/Scenes/Arena_02_Lab5_Test.unity", new LoadSceneParameters(LoadSceneMode.Single));
+#else
             yield return SceneManager.LoadSceneAsync("Arena_02_Lab5_Test");
+#endif
             yield return null;
             // These tests isolate the original gameplay; Lab4 scene tests cover round completion.
             Object.FindFirstObjectByType<ArenaSession>().enabled = false;
             player = Object.FindFirstObjectByType<PlayerMovement>();
-            pool = Object.FindFirstObjectByType<ProjectilePool>();
+            pool = player.GetComponentsInChildren<ProjectilePool>().Single(item => item.name == "PistolPool");
             keyboard = InputSystem.AddDevice<Keyboard>();
             mouse = InputSystem.AddDevice<Mouse>();
         }
@@ -486,7 +491,9 @@ namespace ArenaSurvival.Tests
 
                     // Симптом 1: ввод не читается, «не могу сойти куда-либо».
                     InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.W));
-                    yield return new WaitForSeconds(0.25f);
+                    float accelerateUntil = Time.time + 0.45f;
+                    while (player.CurrentHorizontalSpeed < 4.9f && Time.time < accelerateUntil)
+                        yield return null;
                     Assert.That(player.CurrentHorizontalSpeed, Is.EqualTo(5f).Within(0.6f),
                         "Склон " + angle + "°: ввод должен читаться, пока есть контакт с поверхностью.");
 

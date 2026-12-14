@@ -96,7 +96,7 @@ namespace ArenaSurvival.Lab6
         private void Update()
         {
             if (settings.IsOpen && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
-                settings.Close();
+                settings.Back();
         }
     }
 }

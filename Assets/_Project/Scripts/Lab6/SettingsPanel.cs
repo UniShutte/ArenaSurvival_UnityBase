@@ -67,7 +67,7 @@ namespace ArenaSurvival.Lab6
             quality.ClearOptions();
             quality.AddOptions(new List<string>(QualitySettings.names));
             windowMode.ClearOptions();
-            windowMode.AddOptions(new List<string> { "Windowed", "FullScreenWindow" });
+            windowMode.AddOptions(new List<string> { "В окне", "На весь экран" });
             BuildResolutionOptions();
             IsReady = true;
             Refresh();
@@ -78,6 +78,7 @@ namespace ArenaSurvival.Lab6
             if (!IsReady) return;
             BuildResolutionOptions();
             Refresh();
+            transform.SetAsLastSibling();
             content.SetActive(true);
             Select(quality);
         }
@@ -90,6 +91,17 @@ namespace ArenaSurvival.Lab6
             settings.Save();
             content.SetActive(false);
             Closed?.Invoke();
+        }
+
+        public void Back()
+        {
+            if (!IsOpen) return;
+            // Esc закрывает только верхний слой, не всю цепочку окон.
+            if (quality.IsExpanded) quality.Hide();
+            else if (resolution.IsExpanded) resolution.Hide();
+            else if (windowMode.IsExpanded) windowMode.Hide();
+            else if (testingDisplay) RevertDisplay();
+            else Close();
         }
 
         private void Refresh()
@@ -173,7 +185,7 @@ namespace ArenaSurvival.Lab6
         {
             if (!testingDisplay) return;
             confirmButton.interactable = Time.frameCount >= confirmAfterFrame;
-            countdown.text = "Keep display? " + Mathf.CeilToInt(Mathf.Max(0f, deadline - Time.unscaledTime));
+            countdown.text = "Автовозврат через " + Mathf.CeilToInt(Mathf.Max(0f, deadline - Time.unscaledTime)) + " с";
             if (Time.unscaledTime >= deadline) RevertDisplay();
         }
 

@@ -1,5 +1,5 @@
 {
     "name": "ArenaSurvival.Lab6.Tests",
-    "references": ["ArenaSurvival.Core", "ArenaSurvival.Lab6", "UnityEngine.UI", "Unity.TextMeshPro", "Unity.InputSystem"],
+    "references": ["ArenaSurvival.Core", "ArenaSurvival.Lab6", "Cinemachine", "UnityEngine.UI", "Unity.TextMeshPro", "Unity.InputSystem"],
     "optionalUnityReferences": ["TestAssemblies"]
 }

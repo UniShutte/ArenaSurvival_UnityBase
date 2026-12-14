@@ -16,7 +16,7 @@ MonoBehaviour:
   magazineSize: 18
   roundsPerMinute: 130
   automatic: 0
-  projectileSpeed: 45
+  projectileSpeed: 90
   damage: 10
   pellets: 1
   spreadDegrees: 0

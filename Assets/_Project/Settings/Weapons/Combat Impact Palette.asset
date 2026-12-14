@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: edc0dcb12596d5e498c05e0b1b0423f7, type: 3}
+  m_Name: Combat Impact Palette
+  m_EditorClassIdentifier: ArenaSurvival.Core::ArenaSurvival.Combat.CombatImpactPalette
+  enemyClips:
+  - {fileID: 8300000, guid: b2ca3b016768b2c4588fd1dd99f8b3d6, type: 3}
+  - {fileID: 8300000, guid: c398dbacbfef90746b8f695416dc17a8, type: 3}
+  - {fileID: 8300000, guid: 961547d4a6068dc4eb075ce8325f4f57, type: 3}
+  - {fileID: 8300000, guid: 89670918fb1f7a24b93b2a18c3dec9d6, type: 3}
+  - {fileID: 8300000, guid: b44d98ac73d3d644a9d73cc52d3766b7, type: 3}
+  hardSurfaceClips:
+  - {fileID: 8300000, guid: 05630b0582ac9304787e58d91901f583, type: 3}
+  - {fileID: 8300000, guid: 8a2ff9b38da812e4f93968fa687f072e, type: 3}
+  - {fileID: 8300000, guid: 8cd136bdf0abd8a4bbd24600d0d04a83, type: 3}
+  - {fileID: 8300000, guid: 9b3f1576a2985ff43a084579d45706f7, type: 3}
+  - {fileID: 8300000, guid: f39530c6b9a45794aaf23c82f90bf96b, type: 3}
+  sparksPrefab: {fileID: 6526235567755184731, guid: 9c3a6ca98788b99419cf9c968711b586, type: 3}

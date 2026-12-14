@@ -121,7 +121,17 @@ namespace ArenaSurvival.Lab4
                 Changed?.Invoke();
                 await Task.Delay(TimeSpan.FromSeconds(restartDelaySeconds), token);
                 token.ThrowIfCancellationRequested();
-                await SceneManager.LoadSceneAsync(SceneManager.GetActiveScene().path);
+                string path = SceneManager.GetActiveScene().path;
+#if UNITY_EDITOR
+                // Учебную сцену можно открыть в редакторе, даже если её нет в итоговой сборке.
+                if (SceneUtility.GetBuildIndexByScenePath(path) < 0)
+                {
+                    await UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(
+                        path, new LoadSceneParameters(LoadSceneMode.Single));
+                    return;
+                }
+#endif
+                await SceneManager.LoadSceneAsync(path);
             }
             catch (OperationCanceledException) when (token.IsCancellationRequested)
             {

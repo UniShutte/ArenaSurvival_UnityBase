@@ -22,7 +22,12 @@ namespace ArenaSurvival.Lab4.Tests
         [UnitySetUp]
         public IEnumerator SetUp()
         {
+#if UNITY_EDITOR
+            yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(
+                "Assets/_Project/Scenes/Arena_02_Lab5_Test.unity", new LoadSceneParameters(LoadSceneMode.Single));
+#else
             yield return SceneManager.LoadSceneAsync("Arena_02_Lab5_Test");
+#endif
             yield return null;
             // Isolate the component tests from a student's Inspector-wired session and HUD.
             foreach (ArenaHud hud in Object.FindObjectsByType<ArenaHud>(FindObjectsSortMode.None))

@@ -62,7 +62,8 @@ namespace ArenaSurvival.Combat
             Vector3 position,
             Quaternion rotation,
             Vector3 velocity,
-            int damage)
+            int damage,
+            ShotFeedback feedback = null)
         {
             if (pool == null)
             {
@@ -78,7 +79,8 @@ namespace ArenaSurvival.Combat
                 position,
                 rotation,
                 velocity,
-                damage);
+                damage,
+                feedback);
 
             if (logPoolOperations)
             {

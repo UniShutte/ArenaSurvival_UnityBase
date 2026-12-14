@@ -29,6 +29,7 @@ namespace ArenaSurvival.Combat
         [SerializeField] private Camera aimCamera;
         [SerializeField, Min(1)] private float maximumAimDistance = 500;
         [SerializeField] private bool useLimitedReserve;
+        [SerializeField] private CombatImpactPalette impactPalette;
 
         private int current;
         private int aimMask;
@@ -43,10 +44,13 @@ namespace ArenaSurvival.Combat
         public WeaponData CurrentData => slots[current].data;
         public bool HasLimitedReserve => useLimitedReserve;
         public int Reserve => initialized && useLimitedReserve ? slots[current].reserve.Count : 0;
+        public int ReserveCapacity => initialized && useLimitedReserve ? slots[current].reserve.Capacity : 0;
 
         public event Action Changed;
         public event Action<int> Fired;
+        public event Action<int> DryFired;
         public event Action<int> ReloadStarted;
+        public event Action<int, int> ReserveAdded;
 
         private void Start()
         {
@@ -78,7 +82,11 @@ namespace ArenaSurvival.Combat
                 slotIndex < 0 || slotIndex >= slots.Length) return 0;
 
             int added = slots[slotIndex].reserve.Add(amount);
-            if (added > 0) Changed?.Invoke();
+            if (added > 0)
+            {
+                Changed?.Invoke();
+                ReserveAdded?.Invoke(slotIndex, added);
+            }
             return added;
         }
 
@@ -113,8 +121,15 @@ namespace ArenaSurvival.Combat
             Mouse mouse = Mouse.current;
             if (mouse == null) return;
 
-            bool requested = CurrentData.automatic ? mouse.leftButton.isPressed : mouse.leftButton.wasPressedThisFrame;
-            if (requested && Ammo > 0 && Time.time >= slots[current].nextShotTime) Fire();
+            bool pressed = mouse.leftButton.wasPressedThisFrame;
+            if (Ammo == 0)
+            {
+                // Пустой магазин щёлкает на новое нажатие, даже у автоматического оружия.
+                if (pressed) DryFired?.Invoke(current);
+                return;
+            }
+            bool requested = CurrentData.automatic ? mouse.leftButton.isPressed : pressed;
+            if (requested && Time.time >= slots[current].nextShotTime) Fire();
         }
 
         private void Select(int index)
@@ -155,11 +170,13 @@ namespace ArenaSurvival.Combat
             Quaternion basis = Quaternion.LookRotation(direction);
             slot.ammo--;
             slot.nextShotTime = Time.time + 60f / data.roundsPerMinute;
+            var feedback = new ShotFeedback(impactPalette, data.enemyKickSpeed);
             for (int i = 0; i < data.pellets; i++)
             {
                 Vector2 spread = UnityEngine.Random.insideUnitCircle * Mathf.Tan(data.spreadDegrees * Mathf.Deg2Rad);
                 Vector3 flight = (basis * new Vector3(spread.x, spread.y, 1)).normalized;
-                slot.pool.Spawn(slot.muzzle.position, Quaternion.LookRotation(flight), flight * data.projectileSpeed, data.damage);
+                slot.pool.Spawn(slot.muzzle.position, Quaternion.LookRotation(flight),
+                    flight * data.projectileSpeed, data.damage, feedback);
             }
 
             Fired?.Invoke(current);

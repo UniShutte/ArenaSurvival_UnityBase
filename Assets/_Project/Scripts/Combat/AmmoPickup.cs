@@ -11,6 +11,8 @@ namespace ArenaSurvival.Combat
 
         private int remaining;
 
+        public int Remaining => remaining;
+
         private void Awake()
         {
             remaining = cartridges;

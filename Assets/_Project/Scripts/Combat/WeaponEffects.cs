@@ -27,6 +27,8 @@ namespace ArenaSurvival.Combat
     {
         [SerializeField] private Weapon weapon;              // источник событий
         [SerializeField] private WeaponEffectSlot[] effects; // три элемента, порядок = Slots
+        [SerializeField] private AudioSource pickupAudio;
+        [SerializeField] private AudioClip dryFireClip;
 
         // Ссылки на дочерние системы получаем при включении компонента,
         // а не создаём новый массив при каждом выстреле.
@@ -52,7 +54,9 @@ namespace ArenaSurvival.Combat
                 return;
 
             weapon.Fired += OnFired;
+            weapon.DryFired += OnDryFired;
             weapon.ReloadStarted += OnReload;
+            weapon.ReserveAdded += OnReserveAdded;
             weapon.Changed += OnWeaponChanged;
 
             OnWeaponChanged();
@@ -63,7 +67,9 @@ namespace ArenaSurvival.Combat
             if (weapon != null)
             {
                 weapon.Fired -= OnFired;
+                weapon.DryFired -= OnDryFired;
                 weapon.ReloadStarted -= OnReload;
+                weapon.ReserveAdded -= OnReserveAdded;
                 weapon.Changed -= OnWeaponChanged;
             }
 
@@ -106,6 +112,19 @@ namespace ArenaSurvival.Combat
             view.animator.ResetTrigger("Fire");
             view.animator.SetBool("Reloading", true);
             if (view.reload != null) view.audio.PlayOneShot(view.reload);
+        }
+
+        private void OnDryFired(int index)
+        {
+            if (dryFireClip != null) effects[index].audio.PlayOneShot(dryFireClip, 0.72f);
+        }
+
+        private void OnReserveAdded(int index, int count)
+        {
+            // Источник не зависит от видимости модели пополненного оружия.
+            AudioClip clip = effects[index].reload;
+            if (pickupAudio != null && clip != null && count > 0)
+                pickupAudio.PlayOneShot(clip, 0.68f);
         }
 
         private void CacheSmokeSystems()
