@@ -2,6 +2,9 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using ArenaSurvival.Combat;
+using ArenaSurvival.Enemies;
+using ArenaSurvival.HealthSystem;
+using ArenaSurvival.Player;
 using NUnit.Framework;
 using TMPro;
 using UnityEngine;
@@ -35,6 +38,29 @@ namespace ArenaSurvival.Lab6.Tests
             int vsync = PlayerPrefs.GetInt("AS.VSync");
             Remember("AS.Quality", () => PlayerPrefs.SetString("AS.Quality", quality));
             Remember("AS.VSync", () => PlayerPrefs.SetInt("AS.VSync", vsync));
+            const string lookKey = "AS.Settings.LookMultiplier.v1";
+            float sensitivity = PlayerPrefs.GetFloat(lookKey);
+            Remember(lookKey, () => PlayerPrefs.SetFloat(lookKey, sensitivity));
+            const string bestKey = "AS.Progress.v1.Best.Assets/_Project/Scenes/Arena_03.unity";
+            int best = PlayerPrefs.GetInt(bestKey);
+            Remember(bestKey, () => PlayerPrefs.SetInt(bestKey, best));
+            if (Application.isBatchMode)
+            {
+                // The batch Player has no focused Game view to receive synthetic keyboard events.
+                var settings = InputSystem.settings;
+                var backgroundBehavior = settings.backgroundBehavior;
+                bool runInBackground = Application.runInBackground;
+                restore.Add(() => settings.backgroundBehavior = backgroundBehavior);
+                restore.Add(() => Application.runInBackground = runInBackground);
+                settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+                Application.runInBackground = true;
+#if UNITY_EDITOR
+                var editorInputBehavior = settings.editorInputBehaviorInPlayMode;
+                restore.Add(() => settings.editorInputBehaviorInPlayMode = editorInputBehavior);
+                settings.editorInputBehaviorInPlayMode =
+                    InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+#endif
+            }
             keyboard = InputSystem.AddDevice<Keyboard>();
             yield return SceneManager.LoadSceneAsync("MainMenu");
             yield return WaitFor(PanelReady, "Главное меню не подготовило настройки");
@@ -71,6 +97,7 @@ namespace ArenaSurvival.Lab6.Tests
         public IEnumerator ControlsPassActualValuesToMixerAndPreferences()
         {
             Click("SettingsButton");
+            yield return null;
             Canvas.ForceUpdateCanvases();
             var mixer = UnityEngine.Object.FindFirstObjectByType<UiClickAudio>()
                 .GetComponent<AudioSource>().outputAudioMixerGroup.audioMixer;
@@ -97,13 +124,16 @@ namespace ArenaSurvival.Lab6.Tests
             vsync.isOn = true;
             Assert.That(QualitySettings.vSyncCount, Is.EqualTo(1));
             Click("BackButton");
+            yield return null;
             Click("SettingsButton");
+            yield return null;
             Assert.That(Active<Slider>("MasterSlider").value, Is.EqualTo(0.25f));
             Assert.That(PlayerPrefs.GetFloat("AS.MasterVolume"), Is.EqualTo(0.25f));
             Click("BackButton");
             yield return EnterArena(0, "Arena_02");
             yield return Escape();
             Click("PauseSettingsButton");
+            yield return null;
             Assert.That(Active<Slider>("MasterSlider").value, Is.EqualTo(0.25f));
         }
 
@@ -118,22 +148,36 @@ namespace ArenaSurvival.Lab6.Tests
                 Assert.That(Time.timeScale, Is.Zero);
                 Assert.That(AudioListener.pause, Is.True);
                 Click("PauseSettingsButton");
+                yield return null;
                 Click("ApplyDisplayButton");
+                yield return null;
                 Click("RevertButton");
+                yield return null;
                 Click("BackButton");
+                yield return null;
                 Click("ResumeButton");
                 yield return WaitFor(() => Time.timeScale > 0f, "Игра не продолжилась");
                 Assert.That(AudioListener.pause, Is.False);
                 var session = UnityEngine.Object.FindFirstObjectByType<GameSession>();
-                session.PlayerHealth.ApplyDamage(session.PlayerHealth.CurrentHealth);
                 if (i == 0)
                 {
+                    session.PlayerHealth.ApplyDamage(session.PlayerHealth.CurrentHealth);
+                    yield return CheckResult(session, false);
                     Click("RestartButton");
                     yield return WaitFor(() => session == null && ArenaReady(scene), "Перезапуск не создал новый раунд");
                     yield return Escape();
                     Click("PauseMainMenuButton");
                 }
-                else Click("ResultMainMenuButton");
+                else
+                {
+                    foreach (var enemy in UnityEngine.Object.FindObjectsByType<EnemyAgent>(FindObjectsSortMode.None))
+                    {
+                        var health = enemy.GetComponent<Health>();
+                        health.ApplyDamage(health.CurrentHealth);
+                    }
+                    yield return CheckResult(session, true);
+                    Click("ResultMainMenuButton");
+                }
                 yield return WaitFor(() => SceneManager.GetActiveScene().name == "MainMenu" && PanelReady(),
                     "Не удалось вернуться в главное меню");
                 Assert.That(Time.timeScale, Is.EqualTo(1f));
@@ -141,8 +185,87 @@ namespace ArenaSurvival.Lab6.Tests
             }
         }
 
+        [UnityTest]
+        public IEnumerator LookAndUiVolumeStayIndependent()
+        {
+            Click("SettingsButton");
+            yield return null;
+            var look = Active<Slider>("LookSlider");
+            var ui = Active<Slider>("UISlider");
+            ui.value = 0.32f;
+            float nextLook = Mathf.Approximately(look.value, 0.75f) ? 0.63f : 0.75f;
+            look.value = nextLook;
+            Assert.That(MouseSensitivityPreferences.Read(), Is.EqualTo(nextLook).Within(0.0001f));
+            Assert.That(AppSettings.Instance.GetVolume(5), Is.EqualTo(0.32f).Within(0.0001f));
+            ui.value = 0.46f;
+            Assert.That(MouseSensitivityPreferences.Read(), Is.EqualTo(nextLook).Within(0.0001f));
+            Click("BackButton");
+            yield return null;
+            Click("SettingsButton");
+            yield return null;
+            Assert.That(Active<Slider>("LookSlider").value, Is.EqualTo(nextLook).Within(0.0001f));
+            Assert.That(Active<Slider>("UISlider").value, Is.EqualTo(0.46f).Within(0.0001f));
+        }
+
+        [UnityTest]
+        public IEnumerator KeyboardBackClosesOnlyTheTopMenuLayer()
+        {
+            AssertSelected("PlayButton");
+            yield return Press(Key.DownArrow);
+            AssertSelected("SettingsButton");
+            yield return Press(Key.Enter);
+            AssertSelected("QualityDropdown");
+            yield return Escape();
+            AssertSelected("SettingsButton");
+
+            yield return EnterArena(0, "Arena_02");
+            yield return Escape();
+            AssertSelected("ResumeButton");
+            var audio = UnityEngine.Object.FindFirstObjectByType<UiClickAudio>().GetComponent<AudioSource>();
+            Assert.That(audio.ignoreListenerPause, Is.True);
+            Assert.That(audio.outputAudioMixerGroup.name, Is.EqualTo("Ui"));
+
+            yield return Press(Key.DownArrow);
+            AssertSelected("PauseSettingsButton");
+            yield return Press(Key.Enter);
+            AssertSelected("QualityDropdown");
+            yield return Press(Key.Enter);
+            var dropdown = Active<TMP_Dropdown>("QualityDropdown");
+            Assert.That(dropdown.IsExpanded, Is.True);
+            yield return Escape();
+            yield return WaitFor(() => !dropdown.IsExpanded, "Esc did not close the quality dropdown");
+            Assert.That(dropdown.gameObject.activeInHierarchy, Is.True);
+            AssertSelected("QualityDropdown");
+            yield return Escape();
+            AssertSelected("ResumeButton");
+            yield return Press(Key.Enter);
+            yield return WaitFor(() => Time.timeScale > 0f, "Keyboard Resume left the game paused");
+            Assert.That(AudioListener.pause, Is.False);
+        }
+
+        private static IEnumerator CheckResult(GameSession session, bool won)
+        {
+            Assert.That(session.State, Is.EqualTo(won ? RoundState.Won : RoundState.Lost));
+            var card = Active<RectTransform>("TerminalResult");
+            Assert.That(card.localScale.x, Is.LessThan(0.65f));
+            float frozen = Time.time;
+            yield return new WaitForSecondsRealtime(0.8f);
+            Assert.That(Time.time, Is.EqualTo(frozen));
+            Assert.That(card.localScale.x, Is.EqualTo(1f).Within(0.01f));
+            AssertSelected("RestartButton");
+            Assert.That(Active<TMP_Text>("TerminalResultScore").text, Is.EqualTo(session.Score.ToString()));
+            var title = Active<TMP_Text>("ResultText");
+            Assert.That(title.text, Is.EqualTo(won ? "Операция выполнена" : "Операция прервана"));
+            Assert.That(title.font.name, Is.EqualTo("Terminal Cyrillic SDF"));
+            Assert.That(title.isTextTruncated, Is.False);
+        }
+
+        private static void AssertSelected(string name) =>
+            Assert.That(EventSystem.current.currentSelectedGameObject?.name, Is.EqualTo(name));
+
         private static IEnumerator EnterArena(int index, string name)
         {
+            yield return null;
             Active<TMP_Dropdown>("LevelDropdown").value = index;
             Click("PlayButton");
             yield return WaitFor(() => ArenaReady(name), "Не загрузилась " + name);
@@ -156,9 +279,11 @@ namespace ArenaSurvival.Lab6.Tests
             PanelReady() && UnityEngine.Object.FindFirstObjectByType<GameSession>() is GameSession s &&
             s.State == RoundState.Playing;
 
-        private IEnumerator Escape()
+        private IEnumerator Escape() => Press(Key.Escape);
+
+        private IEnumerator Press(Key key)
         {
-            InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Escape));
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState(key));
             yield return null;
             yield return null;
             InputSystem.QueueStateEvent(keyboard, new KeyboardState());

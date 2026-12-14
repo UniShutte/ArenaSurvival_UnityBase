@@ -22,6 +22,8 @@ namespace ArenaSurvival.Lab6
         [SerializeField] private GameObject hitMarker;
         [SerializeField] private GameObject resultPanel;
         [SerializeField] private TMP_Text resultText;
+        [SerializeField] private TMP_Text resultScore;
+        [SerializeField] private TMP_Text resultSummary;
         [SerializeField] private Button restartButton;
         private Weapon weapon;
         private Health health;
@@ -104,13 +106,24 @@ namespace ArenaSurvival.Lab6
         {
             scoreText.text = $"Score: {session.Score}   Enemies: {session.RemainingEnemies}";
             bool finished = session.State == RoundState.Won || session.State == RoundState.Lost;
-            resultPanel.SetActive(finished);
-            if (finished)
+            if (!finished)
             {
-                resultText.text = (session.State == RoundState.Won ? "Victory" : "Defeat") +
-                    $"\nScore: {session.Score}";
-                restartButton.Select();
+                resultPanel.SetActive(false);
+                return;
             }
+
+            bool won = session.State == RoundState.Won;
+            resultText.text = won ? "Операция выполнена" : "Операция прервана";
+            resultText.color = won ? new Color32(255, 219, 148, 255) : new Color32(241, 173, 141, 255);
+            if (resultScore != null) resultScore.text = session.Score.ToString();
+            else resultText.text += $"\nОчки: {session.Score}";
+            if (resultSummary != null)
+                resultSummary.text = won ? "Периметр зачищен. Задание завершено." : "Боец выбыл. Можно повторить операцию.";
+
+            if (resultPanel.activeSelf) return;
+            resultPanel.transform.SetAsLastSibling();
+            resultPanel.SetActive(true);
+            restartButton.Select();
         }
 
         private void OnHit(Health damaged)

@@ -17,6 +17,7 @@ namespace ArenaSurvival.Lab6
         [SerializeField] private SceneNavigator navigator;
         [SerializeField] private GameObject pausePanel;
         [SerializeField] private Button resumeButton;
+        [SerializeField] private UiClickAudio uiAudio;
         private PlayerMovement movement;
         private PlayerLook look;
         private bool paused;
@@ -42,25 +43,23 @@ namespace ArenaSurvival.Lab6
             settings.Closed += OnSettingsClosed;
         }
 
-        private IEnumerator Start()
-        {
-            while (session.State == RoundState.Preparing) yield return null;
-            movement = session.PlayerHealth.GetComponent<PlayerMovement>();
-            look = session.PlayerHealth.GetComponent<PlayerLook>();
-        }
-
         private void Update()
         {
-            if (look == null || session.State != RoundState.Playing || navigator.IsLoading ||
+            if (session.State != RoundState.Playing || navigator.IsLoading ||
                 Keyboard.current == null || !Keyboard.current.escapeKey.wasPressedThisFrame) return;
-            if (settings.IsOpen) settings.Close();
+            if (settings.IsOpen) settings.Back();
             else if (paused) Resume();
             else Pause();
         }
 
         private void Pause()
         {
-            if (paused || look == null || session.State != RoundState.Playing) return;
+            if (paused || session.State != RoundState.Playing || session.PlayerHealth == null) return;
+            // Игрок уже назначен к переходу в Playing, в том числе после перезапуска.
+            movement = session.PlayerHealth.GetComponent<PlayerMovement>();
+            look = session.PlayerHealth.GetComponent<PlayerLook>();
+            if (movement == null || look == null) return;
+
             paused = true;
             movementWasEnabled = movement.enabled;
             lookWasEnabled = look.enabled;
@@ -69,8 +68,10 @@ namespace ArenaSurvival.Lab6
             Time.timeScale = 0f;
             AudioListener.pause = true;
             hud.SetMenuVisible(true);
+            pausePanel.transform.SetAsLastSibling();
             pausePanel.SetActive(true);
             resumeButton.Select();
+            if (uiAudio != null) uiAudio.PlayPause(true);
         }
 
         public void Resume()
@@ -90,6 +91,7 @@ namespace ArenaSurvival.Lab6
             pausePanel.SetActive(false);
             Time.timeScale = 1f;
             AudioListener.pause = false;
+            if (uiAudio != null) uiAudio.PlayPause(false);
             movement.enabled = movementWasEnabled;
             look.enabled = lookWasEnabled;
             if (lookWasEnabled) look.SetCursorLocked(true);
